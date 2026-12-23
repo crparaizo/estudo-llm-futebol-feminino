@@ -35,28 +35,40 @@ class EstadoDaConversa(TypedDict):
     mensagens: Annotated[list[BaseMessage], add_messages]
 
 
-def _llm() -> ChatOllama:
-    return ChatOllama(model=MODELO, temperature=0.3, seed=42)
+def _llm(overrides: dict | None = None) -> ChatOllama:
+    # ``overrides=None`` preserva os defaults; chaves aceitas: modelo, temperature.
+    kwargs = {"model": MODELO, "temperature": 0.3, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
 
 
-def responder(estado: EstadoDaConversa) -> EstadoDaConversa:
+def responder(
+    estado: EstadoDaConversa, overrides: dict | None = None
+) -> EstadoDaConversa:
     """Nó: responde usando apenas as últimas `JANELA` mensagens (janela deslizante)."""
     janela = estado["mensagens"][-JANELA:]
-    resposta = _llm().invoke(janela)
+    resposta = _llm(overrides).invoke(janela)
     return {"mensagens": [AIMessage(resposta.content)]}
 
 
-def montar_app():
-    """Grafo de um nó + checkpointer em memória para manter estado entre turnos."""
+def montar_app(overrides: dict | None = None):
+    """Grafo de um nó + checkpointer em memória para manter estado entre turnos.
+
+    ``overrides=None`` preserva os defaults; quando for um dict, o nó que chama o
+    LLM recebe os mesmos ``overrides`` (modelo, temperature).
+    """
     grafo = StateGraph(EstadoDaConversa)
-    grafo.add_node("responder", responder)
+    grafo.add_node("responder", lambda estado: responder(estado, overrides))
     grafo.add_edge(START, "responder")
     grafo.add_edge("responder", END)
     return grafo.compile(checkpointer=MemorySaver())
 
 
-def main() -> None:
-    app = montar_app()
+def main(overrides: dict | None = None) -> None:
+    app = montar_app(overrides)
     # O thread_id identifica a conversa; o checkpointer guarda o estado dela.
     config = {"configurable": {"thread_id": "conversa-futebol"}}
 

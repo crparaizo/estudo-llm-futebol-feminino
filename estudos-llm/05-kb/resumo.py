@@ -40,8 +40,13 @@ CORPUS = (
 DIR_PERSISTENCIA = Path(__file__).resolve().parent / ".chroma"
 
 
-def construir_kb() -> Chroma:
-    """Carrega o corpus, divide em chunks, gera embeddings e persiste no Chroma."""
+def construir_kb(overrides: dict | None = None) -> Chroma:
+    """Carrega o corpus, divide em chunks, gera embeddings e persiste no Chroma.
+
+    ``overrides=None`` usa o modelo de embeddings padrão. A única chave aceita é
+    ``modelo`` (troca o modelo de embeddings); não há parâmetros de geração aqui
+    (temperature/top_p não têm efeito em embeddings).
+    """
     # 1. CARREGAR: lê o corpus em texto puro.
     texto = CORPUS.read_text(encoding="utf-8")
 
@@ -53,7 +58,8 @@ def construir_kb() -> Chroma:
 
     # 3+4. EMBEDDINGS + PERSISTÊNCIA: o Chroma gera o embedding de cada chunk com
     #      o modelo do Ollama e grava os vetores no diretório persistente.
-    embeddings = OllamaEmbeddings(model=MODELO_EMBEDDINGS)
+    modelo = (overrides or {}).get("modelo", MODELO_EMBEDDINGS)
+    embeddings = OllamaEmbeddings(model=modelo)
     return Chroma.from_texts(
         texts=chunks,
         embedding=embeddings,

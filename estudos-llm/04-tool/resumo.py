@@ -39,11 +39,25 @@ def titulos_da_selecao(nome: str) -> str:
     return _TITULOS_COPA.get(nome.strip().lower(), f"Sem dados sobre a seleção '{nome}'.")
 
 
-def main() -> None:
+def _construir_llm(overrides: dict | None = None) -> ChatOllama:
+    """Monta o ChatOllama do tema; ``overrides`` sobrescreve os defaults.
+
+    ``None`` preserva os defaults (tool-calling determinístico). Chaves aceitas:
+    ``modelo`` (vira ``model``) e ``temperature``.
+    """
+    kwargs = {"model": MODELO, "temperature": 0.0, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
+
+
+def main(overrides: dict | None = None) -> None:
     tools = [titulos_da_selecao]
     tools_por_nome = {t.name: t for t in tools}
 
-    llm = ChatOllama(model=MODELO, temperature=0.0, seed=42)
+    llm = _construir_llm(overrides)
     llm_com_tools = llm.bind_tools(tools)
 
     mensagens = [HumanMessage("Quantos títulos de Copa do Mundo a Espanha tem?")]

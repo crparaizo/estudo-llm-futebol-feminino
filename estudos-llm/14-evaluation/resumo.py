@@ -75,19 +75,28 @@ def carregar_dataset() -> list[dict]:
     return exemplos
 
 
-def responder(pergunta: str) -> str:
-    """Chama o modelo avaliado (qwen3:0.6b) para responder a pergunta."""
+def responder(pergunta: str, overrides: dict | None = None) -> str:
+    """Chama o modelo avaliado (qwen3:0.6b) para responder a pergunta.
+
+    ``overrides=None`` preserva os defaults. Chaves aceitas: ``modelo`` (vira
+    ``model``), ``temperature`` e ``num_ctx``.
+    """
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", "Responda em português do Brasil, de forma curta e factual."),
             ("human", "{pergunta}"),
         ]
     )
-    llm = ChatOllama(model=MODELO_AVALIADO, temperature=0.0, num_ctx=2048, seed=42)
+    kwargs = {"model": MODELO_AVALIADO, "temperature": 0.0, "num_ctx": 2048, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    llm = ChatOllama(**kwargs)
     return (prompt | llm | StrOutputParser()).invoke({"pergunta": pergunta})
 
 
-def main() -> None:
+def main(overrides: dict | None = None) -> None:
     console = Console()
     dataset = carregar_dataset()
 
@@ -102,7 +111,7 @@ def main() -> None:
     soma_cobertura = 0.0
 
     for exemplo in dataset:
-        resposta = responder(exemplo["pergunta"])
+        resposta = responder(exemplo["pergunta"], overrides)
         em = exact_match(resposta, exemplo["resposta_esperada"])
         sm = substring_match(resposta, exemplo["resposta_esperada"])
         cob = cobertura_chaves(resposta, exemplo.get("palavras_chave", []))

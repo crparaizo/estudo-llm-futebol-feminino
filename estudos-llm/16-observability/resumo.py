@@ -74,14 +74,20 @@ def configurar_tracer() -> trace.Tracer:
     return trace.get_tracer("estudos-llm.tema16")
 
 
-def main() -> None:
+def main(overrides: dict | None = None) -> None:
     tracer = configurar_tracer()
-    llm = ChatOllama(model=MODELO, **PARAMETROS)
+    # ``overrides=None`` preserva os defaults. Chaves aceitas: modelo, temperature,
+    # num_ctx; as demais chaves (exceto 'modelo') são mescladas nos parâmetros.
+    overrides = overrides or {}
+    parametros = {**PARAMETROS}
+    parametros.update({k: v for k, v in overrides.items() if k != "modelo"})
+    modelo = overrides.get("modelo", MODELO)
+    llm = ChatOllama(model=modelo, **parametros)
     pergunta = "Quem é a maior artilheira da história das Copas do Mundo?"
 
     with tracer.start_as_current_span("chamada_llm") as span:
-        span.set_attribute("llm.modelo", MODELO)
-        for chave, valor in PARAMETROS.items():
+        span.set_attribute("llm.modelo", modelo)
+        for chave, valor in parametros.items():
             span.set_attribute(f"llm.param.{chave}", valor)
         span.set_attribute("llm.pergunta", pergunta)
 

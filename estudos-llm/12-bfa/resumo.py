@@ -34,9 +34,15 @@ _SELECOES = {
 
 
 class PerguntaIn(BaseModel):
-    """Corpo da requisição de /perguntar."""
+    """Corpo da requisição de /perguntar.
+
+    ``modelo`` e ``temperature`` são opcionais: ``None`` preserva o comportamento
+    padrão (modelo fixo, temperatura 0); quando informados, sobrescrevem.
+    """
 
     pergunta: str
+    modelo: str | None = None
+    temperature: float | None = None
 
 
 class RespostaOut(BaseModel):
@@ -59,7 +65,9 @@ def perguntar(entrada: PerguntaIn) -> RespostaOut:
     nome = _selecao_citada(entrada.pergunta)
     contexto = _SELECOES.get(nome, "") if nome else ""
     prompt = f"Contexto: {contexto}\n\nResponda em uma frase: {entrada.pergunta}"
-    llm = ChatOllama(model=MODELO, temperature=0.0, seed=42)
+    modelo = entrada.modelo or MODELO
+    temperature = entrada.temperature if entrada.temperature is not None else 0.0
+    llm = ChatOllama(model=modelo, temperature=temperature, seed=42)
     return RespostaOut(resposta=llm.invoke(prompt).content or "")
 
 

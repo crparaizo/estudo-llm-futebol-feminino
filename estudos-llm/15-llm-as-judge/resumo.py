@@ -66,9 +66,23 @@ def carregar_exemplos(limite: int = 3) -> list[dict]:
     return exemplos[:limite]
 
 
-def responder(pergunta: str) -> str:
-    """Modelo menor (avaliado) responde a pergunta."""
-    llm = ChatOllama(model=MODELO_AVALIADO, temperature=0.0, num_ctx=2048, seed=42)
+def responder(pergunta: str, overrides: dict | None = None) -> str:
+    """Modelo menor (avaliado) responde a pergunta.
+
+    ``overrides=None`` preserva os defaults. Chaves aceitas: ``modelo`` (vira
+    ``model``) e ``temperature``. O JUIZ (qwen3:4b) permanece fixo por design.
+    """
+    kwargs = {
+        "model": MODELO_AVALIADO,
+        "temperature": 0.0,
+        "num_ctx": 2048,
+        "seed": 42,
+    }
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    llm = ChatOllama(**kwargs)
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", "Responda em português do Brasil, de forma curta e factual."),
@@ -84,14 +98,14 @@ def construir_juiz() -> object:
     return llm.with_structured_output(Veredito)
 
 
-def main() -> None:
+def main(overrides: dict | None = None) -> None:
     juiz = construir_juiz()
     exemplos = carregar_exemplos()
 
     print(f"Avaliado: {MODELO_AVALIADO}  |  Juiz: {MODELO_JUIZ}\n")
     soma = 0
     for i, exemplo in enumerate(exemplos, start=1):
-        resposta = responder(exemplo["pergunta"])
+        resposta = responder(exemplo["pergunta"], overrides)
         veredito: Veredito = juiz.invoke(
             f"{RUBRICA}\n\n"
             f"PERGUNTA: {exemplo['pergunta']}\n"

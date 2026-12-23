@@ -29,8 +29,12 @@ CONTEXTO_CORPUS = (
 )
 
 
-def construir_chain() -> object:
-    """Monta a chain LCEL `prompt | llm | parser`."""
+def construir_chain(overrides: dict | None = None) -> object:
+    """Monta a chain LCEL `prompt | llm | parser`.
+
+    ``overrides=None`` mantém os parâmetros padrão do tema. Quando for um dict, as
+    chaves presentes sobrescrevem os defaults (a chave ``modelo`` vira ``model``).
+    """
     # 1. Molde de prompt com variáveis.
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -44,14 +48,19 @@ def construir_chain() -> object:
     )
 
     # 2. Modelo de chat: parâmetros expostos no construtor (ajuste e compare).
-    llm = ChatOllama(
-        model=MODELO,
-        temperature=0.2,
-        top_p=0.9,
-        num_ctx=2048,
-        num_predict=256,
-        seed=42,
-    )
+    kwargs = {
+        "model": MODELO,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "num_ctx": 2048,
+        "num_predict": 256,
+        "seed": 42,
+    }
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    llm = ChatOllama(**kwargs)
 
     # 3. Parser: extrai o texto puro da resposta.
     parser = StrOutputParser()
@@ -60,8 +69,8 @@ def construir_chain() -> object:
     return prompt | llm | parser
 
 
-def main() -> None:
-    chain = construir_chain()
+def main(overrides: dict | None = None) -> None:
+    chain = construir_chain(overrides)
     pergunta = "Qual seleção sediará a Copa do Mundo Feminina de 2027?"
     resposta = chain.invoke({"contexto": CONTEXTO_CORPUS, "pergunta": pergunta})
     print(f"Pergunta: {pergunta}")

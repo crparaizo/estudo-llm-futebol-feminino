@@ -33,15 +33,24 @@ class FichaJogadora(BaseModel):
     gols_copa: int = Field(description="Total de gols marcados em Copas do Mundo")
 
 
-def construir_extrator() -> object:
-    """Modelo de chat configurado para devolver uma `FichaJogadora`."""
-    llm = ChatOllama(model=MODELO, temperature=0.0, num_ctx=2048, seed=42)
+def construir_extrator(overrides: dict | None = None) -> object:
+    """Modelo de chat configurado para devolver uma `FichaJogadora`.
+
+    ``overrides=None`` mantém os defaults do tema (extração determinística). Quando
+    for um dict, as chaves ``modelo``/``temperature``/``num_ctx`` sobrescrevem.
+    """
+    kwargs = {"model": MODELO, "temperature": 0.0, "num_ctx": 2048, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    llm = ChatOllama(**kwargs)
     # with_structured_output amarra o schema pydantic à saída do modelo.
     return llm.with_structured_output(FichaJogadora)
 
 
-def main() -> None:
-    extrator = construir_extrator()
+def main(overrides: dict | None = None) -> None:
+    extrator = construir_extrator(overrides)
     ficha: FichaJogadora = extrator.invoke(
         f"Extraia a ficha da jogadora do texto a seguir:\n{TEXTO_CORPUS}"
     )

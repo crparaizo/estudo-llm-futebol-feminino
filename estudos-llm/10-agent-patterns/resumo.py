@@ -55,11 +55,25 @@ def gols_em_copas(jogadora: str) -> str:
     return _ARTILHEIRAS.get(jogadora.strip().lower(), f"sem dados sobre '{jogadora}'")
 
 
-def react(pergunta: str) -> str:
+def _construir_llm(overrides: dict | None = None) -> ChatOllama:
+    """Monta o ChatOllama do tema; ``overrides`` sobrescreve os defaults.
+
+    ``None`` preserva os defaults (raciocínio determinístico). Chaves aceitas:
+    ``modelo`` (vira ``model``) e ``temperature``.
+    """
+    kwargs = {"model": MODELO, "temperature": 0.0, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
+
+
+def react(pergunta: str, overrides: dict | None = None) -> str:
     """Laço ReAct: o LLM pensa/age com tools; nós observamos até a resposta final."""
     tools = [titulos_copa, gols_em_copas]
     tools_por_nome = {t.name: t for t in tools}
-    llm = ChatOllama(model=MODELO, temperature=0.0, seed=42).bind_tools(tools)
+    llm = _construir_llm(overrides).bind_tools(tools)
 
     mensagens = [
         SystemMessage(
@@ -87,9 +101,9 @@ def react(pergunta: str) -> str:
     return "Não foi possível concluir dentro do limite de iterações."
 
 
-def reflection(pergunta: str, rascunho: str) -> str:
+def reflection(pergunta: str, rascunho: str, overrides: dict | None = None) -> str:
     """Passo de reflexão: o LLM critica e revisa a própria resposta."""
-    llm = ChatOllama(model=MODELO, temperature=0.0, seed=42)
+    llm = _construir_llm(overrides)
     prompt = (
         f"Pergunta: {pergunta}\n"
         f"Resposta rascunho: {rascunho}\n\n"
@@ -99,16 +113,16 @@ def reflection(pergunta: str, rascunho: str) -> str:
     return llm.invoke(prompt).content
 
 
-def main() -> None:
+def main(overrides: dict | None = None) -> None:
     pergunta = "Quantos gols a Marta tem em Copas e quantos títulos o Brasil tem?"
 
     print(f"Pergunta: {pergunta}\n")
     print("== ReAct ==")
-    rascunho = react(pergunta)
+    rascunho = react(pergunta, overrides)
     print(f"Rascunho: {rascunho}\n")
 
     print("== Reflection ==")
-    revisada = reflection(pergunta, rascunho)
+    revisada = reflection(pergunta, rascunho, overrides)
     print(revisada)
 
 

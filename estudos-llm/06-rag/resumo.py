@@ -57,7 +57,28 @@ def formatar_contexto(documentos: list) -> str:
     return "\n\n".join(doc.page_content.strip() for doc in documentos)
 
 
-def main() -> None:
+def _construir_llm(overrides: dict | None = None) -> ChatOllama:
+    """Monta o ChatOllama do RAG; ``overrides`` sobrescreve os defaults.
+
+    ``None`` preserva os defaults do tema. Chaves aceitas: ``modelo`` (vira
+    ``model``), ``temperature``, ``top_p`` e ``num_ctx``. Os embeddings
+    (nomic-embed-text) não são parametrizados.
+    """
+    kwargs = {
+        "model": MODELO_CHAT,
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "num_ctx": 2048,
+        "seed": 42,
+    }
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
+
+
+def main(overrides: dict | None = None) -> None:
     retriever = construir_retriever()
 
     prompt = ChatPromptTemplate.from_messages(
@@ -70,7 +91,7 @@ def main() -> None:
             ("human", "Contexto:\n{contexto}\n\nPergunta: {pergunta}"),
         ]
     )
-    llm = ChatOllama(model=MODELO_CHAT, temperature=0.2, top_p=0.9, num_ctx=2048, seed=42)
+    llm = _construir_llm(overrides)
     parser = StrOutputParser()
 
     pergunta = "Quantos títulos da Copa América Feminina o Brasil tem?"

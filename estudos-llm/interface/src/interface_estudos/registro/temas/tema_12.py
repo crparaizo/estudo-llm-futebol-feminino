@@ -2,7 +2,9 @@
 
 Estratégia HTTP: o tema 12 expõe ``app = FastAPI()`` com POST /perguntar e
 GET /selecoes. Subimos o backend num subprocesso uvicorn e falamos com ele por
-HTTP, como um cliente real faria.
+HTTP, como um cliente real faria. Os parâmetros ``modelo`` e ``temperature`` da
+UI são propagados no CORPO (json) da chamada POST /perguntar, que agora aceita
+esses campos opcionais no ``PerguntaIn`` do tema.
 """
 
 from __future__ import annotations
@@ -20,13 +22,17 @@ def construir() -> Tema:
     md, py = caminhos(PASTA)
     base = dir_tema(PASTA)
 
-    def _executar(_params: ParametrosLLM) -> ResultadoExecucao:
+    def _executar(params: ParametrosLLM) -> ResultadoExecucao:
         chamadas = [
             {"metodo": "GET", "rota": "/selecoes"},
             {
                 "metodo": "POST",
                 "rota": "/perguntar",
-                "json": {"pergunta": "Quantos títulos a Alemanha tem?"},
+                "json": {
+                    "pergunta": "Quantos títulos a Alemanha tem?",
+                    "modelo": params.modelo,
+                    "temperature": params.temperature,
+                },
             },
         ]
         return executar_http_bfa(base, chamadas)
@@ -37,7 +43,7 @@ def construir() -> Tema:
         caminho_resumo_md=md,
         caminho_resumo_py=py,
         estrategia="http",
+        # Propagados pelo corpo HTTP ao endpoint /perguntar.
         executor=_executar,
-        # O endpoint fixa temperatura 0; sem parâmetros de geração na UI.
-        parametros_configuraveis=[],
+        parametros_configuraveis=["modelo", "temperature"],
     )

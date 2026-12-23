@@ -45,9 +45,15 @@ class EstadoDaConversa(TypedDict):
     resposta: str
 
 
-def _llm() -> ChatOllama:
+def _llm(overrides: dict | None = None) -> ChatOllama:
     # temperature=0 e seed fixa deixam o fluxo didático reprodutível.
-    return ChatOllama(model=MODELO, temperature=0.0, seed=42)
+    # ``overrides=None`` preserva os defaults; chaves aceitas: modelo, temperature.
+    kwargs = {"model": MODELO, "temperature": 0.0, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
 
 
 def classificar(estado: EstadoDaConversa) -> EstadoDaConversa:
@@ -60,23 +66,27 @@ def classificar(estado: EstadoDaConversa) -> EstadoDaConversa:
     return {"categoria": categoria}
 
 
-def responder_titulos(estado: EstadoDaConversa) -> EstadoDaConversa:
+def responder_titulos(
+    estado: EstadoDaConversa, overrides: dict | None = None
+) -> EstadoDaConversa:
     """Nó: responde sobre títulos, ancorado no contexto de títulos."""
     prompt = (
         f"Contexto: {_CONTEXTO_TITULOS}\n\n"
         f"Responda em uma frase: {estado['pergunta']}"
     )
-    resposta = _llm().invoke(prompt).content
+    resposta = _llm(overrides).invoke(prompt).content
     return {"resposta": resposta}
 
 
-def responder_jogadora(estado: EstadoDaConversa) -> EstadoDaConversa:
+def responder_jogadora(
+    estado: EstadoDaConversa, overrides: dict | None = None
+) -> EstadoDaConversa:
     """Nó: responde sobre jogadoras, ancorado no contexto de jogadoras."""
     prompt = (
         f"Contexto: {_CONTEXTO_JOGADORA}\n\n"
         f"Responda em uma frase: {estado['pergunta']}"
     )
-    resposta = _llm().invoke(prompt).content
+    resposta = _llm(overrides).invoke(prompt).content
     return {"resposta": resposta}
 
 
@@ -85,12 +95,16 @@ def rotear(estado: EstadoDaConversa) -> str:
     return estado["categoria"]
 
 
-def montar_grafo():
-    """Monta o StateGraph com nós, aresta condicional e compila."""
+def montar_grafo(overrides: dict | None = None):
+    """Monta o StateGraph com nós, aresta condicional e compila.
+
+    ``overrides=None`` preserva os defaults; quando for um dict, os nós que chamam
+    o LLM recebem os mesmos ``overrides`` (modelo, temperature).
+    """
     grafo = StateGraph(EstadoDaConversa)
     grafo.add_node("classificar", classificar)
-    grafo.add_node("titulos", responder_titulos)
-    grafo.add_node("jogadora", responder_jogadora)
+    grafo.add_node("titulos", lambda estado: responder_titulos(estado, overrides))
+    grafo.add_node("jogadora", lambda estado: responder_jogadora(estado, overrides))
 
     grafo.add_edge(START, "classificar")
     grafo.add_conditional_edges(
@@ -103,8 +117,8 @@ def montar_grafo():
     return grafo.compile()
 
 
-def main() -> None:
-    app = montar_grafo()
+def main(overrides: dict | None = None) -> None:
+    app = montar_grafo(overrides)
     for pergunta in (
         "Quantos títulos de Copa do Mundo a Espanha tem?",
         "Quem é a maior artilheira das Copas?",

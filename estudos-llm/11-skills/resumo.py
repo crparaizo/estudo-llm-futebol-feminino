@@ -30,8 +30,14 @@ _CONTEXTO = (
 )
 
 
-def _llm() -> ChatOllama:
-    return ChatOllama(model=MODELO, temperature=0.2, seed=42)
+def _llm(overrides: dict | None = None) -> ChatOllama:
+    # ``overrides=None`` preserva os defaults; chaves aceitas: modelo, temperature.
+    kwargs = {"model": MODELO, "temperature": 0.2, "seed": 42}
+    overrides = dict(overrides or {})
+    if "modelo" in overrides:
+        kwargs["model"] = overrides.pop("modelo")
+    kwargs.update(overrides)
+    return ChatOllama(**kwargs)
 
 
 class EntradaComparar(BaseModel):
@@ -54,7 +60,7 @@ class Skill(Protocol):
     nome: str
     descricao: str
 
-    def executar(self, argumentos: dict) -> str:
+    def executar(self, argumentos: dict, overrides: dict | None = None) -> str:
         ...
 
 
@@ -62,26 +68,26 @@ class CompararSelecoes:
     nome = "comparar_selecoes"
     descricao = "Compara os títulos de Copa do Mundo de duas seleções."
 
-    def executar(self, argumentos: dict) -> str:
+    def executar(self, argumentos: dict, overrides: dict | None = None) -> str:
         e = EntradaComparar(**argumentos)
         prompt = (
             f"Contexto: {_CONTEXTO}\n\n"
             f"Compare, em uma frase, {e.selecao_a} e {e.selecao_b} em títulos de Copa."
         )
-        return _llm().invoke(prompt).content
+        return _llm(overrides).invoke(prompt).content
 
 
 class ResumirCampanha:
     nome = "resumir_campanha"
     descricao = "Resume a campanha de uma seleção em uma Copa do Mundo."
 
-    def executar(self, argumentos: dict) -> str:
+    def executar(self, argumentos: dict, overrides: dict | None = None) -> str:
         e = EntradaResumir(**argumentos)
         prompt = (
             f"Contexto: {_CONTEXTO}\n\n"
             f"Resuma em uma frase a campanha da seleção {e.selecao} na Copa de {e.ano}."
         )
-        return _llm().invoke(prompt).content
+        return _llm(overrides).invoke(prompt).content
 
 
 class RegistroDeSkills:
@@ -99,21 +105,41 @@ class RegistroDeSkills:
         return self._skills[nome]
 
 
-def despachar(registro: RegistroDeSkills, nome: str, argumentos: dict) -> str:
-    """Despacho por nome: localiza a skill e a executa (o schema valida a entrada)."""
+def despachar(
+    registro: RegistroDeSkills,
+    nome: str,
+    argumentos: dict,
+    overrides: dict | None = None,
+) -> str:
+    """Despacho por nome: localiza a skill e a executa (o schema valida a entrada).
+
+    ``overrides=None`` preserva os defaults; quando for um dict, é repassado à
+    skill (modelo, temperature).
+    """
     try:
-        return registro.obter(nome).executar(argumentos)
+        return registro.obter(nome).executar(argumentos, overrides)
     except ValidationError as erro:
         return f"Argumentos inválidos para '{nome}': {erro}"
 
 
-def main() -> None:
+def main(overrides: dict | None = None) -> None:
     registro = RegistroDeSkills()
     registro.registrar(CompararSelecoes())
     registro.registrar(ResumirCampanha())
 
-    print(despachar(registro, "comparar_selecoes", {"selecao_a": "EUA", "selecao_b": "Brasil"}))
-    print(despachar(registro, "resumir_campanha", {"selecao": "Brasil", "ano": 2007}))
+    print(
+        despachar(
+            registro,
+            "comparar_selecoes",
+            {"selecao_a": "EUA", "selecao_b": "Brasil"},
+            overrides,
+        )
+    )
+    print(
+        despachar(
+            registro, "resumir_campanha", {"selecao": "Brasil", "ano": 2007}, overrides
+        )
+    )
 
 
 if __name__ == "__main__":

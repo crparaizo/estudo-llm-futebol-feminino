@@ -67,10 +67,15 @@ CONTEXTO_CORPUS = (
 )
 
 
-def responder_pergunta(pergunta: str, params: ParametrosLLM) -> str:
-    """Faz uma pergunta factual ao LLM, ancorada no contexto do corpus."""
+def responder_pergunta(
+    pergunta: str, params: ParametrosLLM, modelo: str | None = None
+) -> str:
+    """Faz uma pergunta factual ao LLM, ancorada no contexto do corpus.
+
+    ``modelo`` opcional sobrescreve ``MODELO_CHAT``; ``None`` usa o padrão.
+    """
     resposta = ollama.chat(
-        model=MODELO_CHAT,
+        model=modelo or MODELO_CHAT,
         messages=[
             {
                 "role": "system",
@@ -92,13 +97,31 @@ def gerar_embedding(texto: str) -> list[float]:
     return resposta["embedding"]
 
 
-def main() -> None:
-    params = ParametrosLLM()
+def executar(overrides: dict | None = None) -> str:
+    """Ponto de entrada parametrizável: aplica ``overrides`` sobre os defaults.
 
-    print("== Chat (cliente cru ollama) ==")
+    ``overrides=None`` reproduz exatamente o comportamento padrão do tema. Quando
+    for um dict, as chaves de ``ParametrosLLM`` (temperature, top_p, num_ctx,
+    num_predict) sobrescrevem os defaults e a chave ``modelo`` troca o modelo de
+    chat. Devolve a resposta do LLM e também a imprime.
+    """
+    overrides = overrides or {}
+    campos_validos = {"temperature", "top_p", "num_ctx", "num_predict"}
+    kwargs = {k: v for k, v in overrides.items() if k in campos_validos}
+    params = ParametrosLLM(**kwargs)
+    modelo = overrides.get("modelo")
+
     pergunta = "Quem é a maior artilheira da história das Copas do Mundo?"
+    resposta = responder_pergunta(pergunta, params, modelo=modelo)
     print(f"Pergunta: {pergunta}")
-    print(f"Resposta: {responder_pergunta(pergunta, params)}\n")
+    print(f"Resposta: {resposta}")
+    return resposta
+
+
+def main() -> None:
+    print("== Chat (cliente cru ollama) ==")
+    executar()
+    print()
 
     print("== Embeddings ==")
     vetor = gerar_embedding("Marta é a maior artilheira das Copas do Mundo.")

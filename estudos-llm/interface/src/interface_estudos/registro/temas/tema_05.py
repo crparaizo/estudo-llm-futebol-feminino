@@ -16,7 +16,9 @@ def construir() -> Tema:
         caminho_resumo_md=md,
         caminho_resumo_py=py,
         estrategia="import",
+        # Usa o Ollama (modelo de embeddings nomic-embed-text), mas embeddings não
+        # têm parâmetros de geração (temperature/top_p não se aplicam): sem params.
         executor=executor_main(PASTA),
-        # Só embeddings (modelo nomic-embed-text): sem parâmetros de geração.
         parametros_configuraveis=[],
+        aviso="Este tema usa o modelo de embeddings e não expõe parâmetros de geração.",
     )

@@ -55,6 +55,13 @@ def render_pagina(tema: Tema) -> None:
         banner_ollama_indisponivel()
         return
 
+    # Nota sobre parâmetros: temas sem Ollama (07, 13) não têm o que ajustar;
+    # temas que usam Ollama mas não expõem parâmetros de geração (ex.: 05).
+    if not tema.usa_ollama:
+        st.info("Este tema não chama o LLM: não há parâmetros de geração a ajustar.")
+    elif not tema.parametros_configuraveis:
+        st.info(tema.aviso or "Este tema não expõe parâmetros de geração.")
+
     parametros = widget_parametros(tema)
     liberado = aviso_lentidao(tema)
 
