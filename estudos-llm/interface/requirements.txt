@@ -1,0 +1,49 @@
+# Dependências da interface Streamlit (venv próprio em .venv/).
+#
+# Este arquivo é o SUPERCONJUNTO das dependências dos 16 temas mais o Streamlit
+# e o pytest. Todos os temas pinam o mesmo major, então convivem num ÚNICO venv
+# e a interface pode IMPORTAR e RODAR qualquer tema sem criar ambientes extras.
+#
+# Faixas por major para manter compatibilidade entre os temas (langchain 1.x,
+# pydantic 2.x, chromadb 1.x, mcp 2.x, fastapi 0.168.x).
+
+# UI (borda): só a interface usa; o núcleo (domínio/execução/registro) não importa.
+streamlit>=1.40,<2
+
+# Cliente cru do Ollama (tema 01).
+ollama>=0.6,<0.7
+
+# Pilha LangChain usada pelos temas 02-11, 14-16.
+langchain>=1,<2
+langchain-core>=1,<2
+langchain-ollama>=1,<2
+langchain-community>=0.4,<0.5
+langchain-text-splitters>=1,<2
+langgraph>=1,<2
+
+# Vetores/embeddings (temas 05/06).
+chromadb>=1,<2
+
+# MCP (tema 07, subprocesso stdio).
+mcp>=2,<3
+
+# Backend HTTP (tema 12) e cliente para falar com ele / com o Ollama.
+fastapi>=0.168,<0.169
+uvicorn>=0.58,<0.59
+httpx>=0.29,<0.30
+
+# Modelos/validação (temas 03, 13, 15).
+pydantic>=2,<3
+
+# Saída de terminal (usada por alguns temas).
+rich>=15,<16
+
+# Observabilidade (tema 16).
+opentelemetry-api>=1.46,<2
+opentelemetry-sdk>=1.46,<2
+
+# Variáveis de ambiente.
+python-dotenv>=1,<2
+
+# Testes da interface (com fakes, sem Ollama real).
+pytest>=8,<9
