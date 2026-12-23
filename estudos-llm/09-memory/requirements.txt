@@ -1,0 +1,5 @@
+# Tema 09 — memória de conversa.
+langgraph>=1,<2
+langchain-ollama>=1,<2
+langchain-core>=1,<2
+python-dotenv>=1,<2
