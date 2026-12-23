@@ -1,0 +1,3 @@
+# Tema 07 — MCP (Model Context Protocol) com transporte stdio.
+mcp>=2,<3
+python-dotenv>=1,<2

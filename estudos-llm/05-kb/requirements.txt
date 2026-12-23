@@ -1,0 +1,6 @@
+# Tema 05 — Base de conhecimento (KB) com embeddings e vector store.
+langchain-ollama>=1,<2
+langchain-community>=0.4,<0.5
+langchain-text-splitters>=1,<2
+chromadb>=1,<2
+python-dotenv>=1,<2

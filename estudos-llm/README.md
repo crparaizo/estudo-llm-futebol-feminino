@@ -28,9 +28,9 @@ ordem de aprendizado progressiva — comece pela camada 1 e avance.
 
 | Tema | Pasta | O que você aprende |
 |------|-------|--------------------|
-| 05 | `05-kb` | Base de conhecimento (KB). |
-| 06 | `06-rag` | RAG (recuperação + geração) sobre o corpus. |
-| 07 | `07-mcp` | Model Context Protocol. |
+| 05 | `05-kb` | Base de conhecimento (KB): chunking, embeddings (`nomic-embed-text`) e vector store (Chroma). |
+| 06 | `06-rag` | RAG sobre a KB do tema 05: **retrieve → augment → generate** com citação do trecho. |
+| 07 | `07-mcp` | Model Context Protocol: servidor + cliente via stdio, **tools** vs **resources**. |
 
 ### Camada 3 — Agentes
 
@@ -51,7 +51,7 @@ ordem de aprendizado progressiva — comece pela camada 1 e avance.
 | 15 | `15-llm-as-judge` | LLM como juiz. |
 | 16 | `16-observability` | Observabilidade e tracing local. |
 
-> As camadas 2 a 4 são entregues em features seguintes; a camada 1 estabelece as
+> As camadas 3 e 4 são entregues em features seguintes; as camadas 1 e 2 estabelecem as
 > convenções que elas reutilizam.
 
 ## Estrutura de cada tema

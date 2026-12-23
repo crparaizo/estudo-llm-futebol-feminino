@@ -1,0 +1,4 @@
+# Projeto do Tema 07 (hexagonal leve).
+mcp>=2,<3
+python-dotenv>=1,<2
+pytest>=9,<10
