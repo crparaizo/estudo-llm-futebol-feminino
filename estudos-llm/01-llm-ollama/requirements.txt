@@ -1,0 +1,4 @@
+# Tema 01 — cliente CRU do Ollama (chat + embeddings).
+# Faixa compatível (>=X,<X+1); tudo resolve para Python >= 3.11.
+ollama>=0.6,<0.7
+python-dotenv>=1,<2

@@ -1,0 +1,4 @@
+# Tema 03 — saída estruturada com pydantic.
+langchain-ollama>=1,<2
+pydantic>=2,<3
+python-dotenv>=1,<2

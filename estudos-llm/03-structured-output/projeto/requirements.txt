@@ -1,0 +1,5 @@
+# Projeto do Tema 03 (hexagonal leve).
+langchain-ollama>=1,<2
+pydantic>=2,<3
+python-dotenv>=1,<2
+pytest>=9,<10
