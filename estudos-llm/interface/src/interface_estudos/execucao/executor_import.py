@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import sys
 import time
 import traceback
 from pathlib import Path
@@ -31,6 +32,11 @@ def carregar_modulo_resumo(caminho_py: Path) -> ModuleType:
     if spec is None or spec.loader is None:
         raise ImportError(f"Não foi possível carregar o módulo de {caminho_py}")
     modulo = importlib.util.module_from_spec(spec)
+    # Registra em sys.modules ANTES de exec: alguns resumo.py (ex.: tema 01) definem
+    # @dataclass com `from __future__ import annotations`, e o decorador resolve as
+    # anotações via sys.modules[cls.__module__] já na definição. Sem isto, carregar o
+    # módulo lançaria AttributeError.
+    sys.modules[nome_modulo] = modulo
     spec.loader.exec_module(modulo)
     return modulo
 
