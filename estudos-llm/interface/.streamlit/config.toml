@@ -1,0 +1,7 @@
+# Tema visual simples da interface de estudos (PT-BR).
+[theme]
+base = "light"
+primaryColor = "#2e7d32"
+
+[browser]
+gatherUsageStats = false
