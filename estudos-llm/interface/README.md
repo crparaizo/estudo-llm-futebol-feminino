@@ -79,9 +79,28 @@ O campo `estrategia` define como o tema é executado:
 | `subprocesso` | 07 | Roda o `resumo.py` do tema em um processo filho (stdio) via `.venv/Scripts/python` (ou `sys.executable`). | O tema 07 (MCP) já auto-spawna um servidor stdio por design; rodá-lo em subprocesso respeita esse padrão. |
 | `http` | 12 | Sobe o `app` FastAPI do tema com `uvicorn` em uma porta livre, faz polling até responder, chama os endpoints (`GET /selecoes`, `POST /perguntar`) e encerra o processo no `finally`. | O tema 12 (Backend for Agents) é um backend HTTP ao vivo; validá-lo exige subir o servidor e chamar as rotas de verdade. |
 
-Observação herdada do núcleo: o executor por `import` roda o `main()` do tema com os
-**defaults do próprio `resumo.py`** — os controles de parâmetros na UI são hoje uma **dica**
-visual e não são injetados no tema. É um ponto de evolução, não um bloqueio.
+Os controles de parâmetros na UI são **aplicados de verdade**: a página passa o
+`ParametrosLLM` escolhido ao `tema.executor(parametros)`, e cada executor propaga esses
+valores até o ponto de entrada parametrizável do `resumo.py` (o `main()` de cada tema aceita
+os parâmetros), que por sua vez os entrega ao cliente Ollama. Quando nenhum parâmetro é
+alterado, o tema roda com os mesmos _defaults_ de antes — o comportamento padrão não muda.
+
+### Parâmetros por tema
+
+Cada tema expõe só os campos que fazem sentido para o seu `resumo.py` (o conjunto bate com o
+`parametros_configuraveis` do `Tema` em `TEMAS`):
+
+| Tema | Parâmetros aplicados na UI | Observações |
+|------|----------------------------|-------------|
+| 01, 02 | `modelo`, `temperature`, `top_p`, `num_ctx`, `num_predict` | Conjunto completo de geração. |
+| 06 | `modelo`, `temperature`, `top_p`, `num_ctx` | Sem `num_predict`. |
+| 03, 14, 16 | `modelo`, `temperature`, `num_ctx` | — |
+| 04, 08, 09, 10, 11 | `modelo`, `temperature` | — |
+| 12 | `modelo`, `temperature` | Enviados no corpo HTTP das chamadas ao backend FastAPI. |
+| 15 | `modelo`, `temperature` | Referem-se ao modelo **avaliado**; o juiz é fixo em `qwen3:4b`. |
+| 05 | _(nenhum)_ | Usa Ollama só para **embeddings** (`nomic-embed-text`); sem parâmetros de geração. |
+| 07 | _(nenhum)_ | MCP via subprocesso; não usa Ollama, logo sem parâmetros de LLM. |
+| 13 | _(nenhum)_ | Só gera/valida JSONL; não usa Ollama. |
 
 ## Aviso: tema 15 é lento
 

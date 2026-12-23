@@ -164,8 +164,12 @@ do conjunto.
 
 A interface tem o seu **próprio ambiente virtual** (um venv único em `interface/.venv/`, com
 o superconjunto das dependências dos 16 temas) e **não duplica** nenhuma lógica de LLM: ela
-apenas consome o código de cada tema. Detalhes de arquitetura, estratégia de execução por tema
-e validação estão em [`interface/README.md`](interface/README.md).
+apenas consome o código de cada tema. Os controles de parâmetros (`modelo`, `temperature`,
+`top_p`, `num_ctx`, `num_predict`) **são aplicados de verdade** nas execuções ao vivo — a UI
+os propaga até o cliente Ollama de cada tema, não são meramente visuais. Quais parâmetros cada
+tema expõe (e as limitações, como o juiz fixo no tema 15 e os embeddings no tema 05), além dos
+detalhes de arquitetura, estratégia de execução por tema e validação, estão em
+[`interface/README.md`](interface/README.md).
 
 ### Preparar o venv da interface
 
