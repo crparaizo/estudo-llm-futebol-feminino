@@ -152,6 +152,58 @@ py -3.12 -m venv .venv
    .venv/Scripts/python resumo.py
    ```
 
+## Interface visual (Streamlit)
+
+Além de rodar cada tema isolado pela linha de comando, o repositório traz uma **interface
+visual agregada** em [`interface/`](interface/). É um único app [Streamlit](https://streamlit.io)
+que roda **localmente** e reúne os 16 temas em um só lugar: a barra lateral lista os temas
+(01 → 16) e, para o tema escolhido, a página mostra a parte **didática** (o `resumo.md` e o
+código do `resumo.py`) e um painel de **execução ao vivo** contra o Ollama local. Como o
+agregado já navega tema a tema, ele cobre tanto o estudo isolado de um assunto quanto a visão
+do conjunto.
+
+A interface tem o seu **próprio ambiente virtual** (um venv único em `interface/.venv/`, com
+o superconjunto das dependências dos 16 temas) e **não duplica** nenhuma lógica de LLM: ela
+apenas consome o código de cada tema. Detalhes de arquitetura, estratégia de execução por tema
+e validação estão em [`interface/README.md`](interface/README.md).
+
+### Preparar o venv da interface
+
+No Windows, o Python do venv fica em `.venv/Scripts/python`:
+
+```bash
+cd interface
+py -3.12 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+```
+
+### Rodar a interface
+
+A partir de `interface/` (o `app.py` já insere `src/` no `sys.path`, então **não** é preciso
+setar `PYTHONPATH` para o `streamlit run`):
+
+```bash
+.venv/Scripts/python -m streamlit run app.py
+```
+
+### Pré-requisitos para execução ao vivo
+
+A parte didática (textos e código) aparece sempre. Para **executar** um tema contra o modelo,
+você precisa do Ollama ativo e dos modelos baixados — os mesmos [pré-requisitos](#pré-requisitos)
+dos temas:
+
+```bash
+ollama serve
+ollama pull qwen3:0.6b          # PRINCIPAL (usado por padrão)
+ollama pull qwen3:1.7b
+ollama pull llama3.2:3b
+ollama pull qwen3:4b            # juiz do tema 15 (lento, >15 min)
+ollama pull nomic-embed-text    # embeddings (KB/RAG)
+```
+
+Com o Ollama offline, a interface mostra um aviso e **esconde o botão de execução** dos temas
+que dependem do modelo, mantendo a parte didática visível.
+
 ## Observações
 
 - Comentários e documentação em **português do Brasil**.
