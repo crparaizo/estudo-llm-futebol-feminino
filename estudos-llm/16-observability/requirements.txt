@@ -1,0 +1,5 @@
+# Tema 16 — Observabilidade local com OpenTelemetry (sem serviço pago).
+opentelemetry-api>=1.46,<2
+opentelemetry-sdk>=1.46,<2
+langchain-ollama>=1,<2
+python-dotenv>=1,<2

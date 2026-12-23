@@ -1,0 +1,4 @@
+# Tema 15 — LLM-as-judge (juiz qwen3:4b avalia qwen3:0.6b).
+langchain-ollama>=1,<2
+pydantic>=2,<3
+python-dotenv>=1,<2

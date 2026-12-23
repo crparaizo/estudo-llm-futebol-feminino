@@ -1,0 +1,4 @@
+# Tema 13 — projeto (hexagonal leve) do dataset de avaliação.
+pydantic>=2,<3
+python-dotenv>=1,<2
+pytest>=9,<10

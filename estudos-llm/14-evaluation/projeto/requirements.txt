@@ -1,0 +1,6 @@
+# Tema 14 — projeto (hexagonal leve) da avaliação offline.
+langchain-ollama>=1,<2
+pydantic>=2,<3
+rich>=15,<16
+python-dotenv>=1,<2
+pytest>=9,<10

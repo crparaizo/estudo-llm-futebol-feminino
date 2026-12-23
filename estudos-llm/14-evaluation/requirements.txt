@@ -1,0 +1,5 @@
+# Tema 14 — Avaliação offline com métricas determinísticas.
+langchain-ollama>=1,<2
+pydantic>=2,<3
+rich>=15,<16
+python-dotenv>=1,<2

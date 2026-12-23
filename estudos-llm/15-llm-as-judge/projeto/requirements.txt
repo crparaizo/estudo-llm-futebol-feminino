@@ -1,0 +1,5 @@
+# Tema 15 — projeto (hexagonal leve) do LLM-as-judge.
+langchain-ollama>=1,<2
+pydantic>=2,<3
+python-dotenv>=1,<2
+pytest>=9,<10

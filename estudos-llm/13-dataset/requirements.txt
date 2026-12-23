@@ -1,0 +1,3 @@
+# Tema 13 — Dataset de avaliação (pares pergunta/resposta em JSONL).
+pydantic>=2,<3
+python-dotenv>=1,<2
